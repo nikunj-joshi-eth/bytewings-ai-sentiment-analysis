@@ -1,0 +1,26 @@
+{
+  "source_rows": 701528,
+  "unique_eligible": {
+    "positive": 447536,
+    "negative": 138665,
+    "neutral": 53917
+  },
+  "sample_rows": 18000,
+  "sample_by_split": {
+    "negative": {
+      "test": 893,
+      "train": 4186,
+      "validation": 921
+    },
+    "neutral": {
+      "test": 852,
+      "train": 4198,
+      "validation": 950
+    },
+    "positive": {
+      "test": 918,
+      "train": 4189,
+      "validation": 893
+    }
+  }
+}

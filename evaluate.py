@@ -1,3 +1,4 @@
+import argparse
 import json
 from collections import Counter
 from pathlib import Path
@@ -16,11 +17,14 @@ from reviews import tokenize
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--models", nargs="+", choices=MODELS, default=MODELS)
+    args = parser.parse_args()
     frame = pd.read_csv(DATA / "reviews.csv", keep_default_na=False)
     test = frame[frame.split == "test"]
     reports = Path("reports")
     results = {"test_reviews": len(test), "models": {}}
-    for name in MODELS:
+    for name in args.models:
         predicted = [LABELS[index] for index in probabilities(test.text.tolist(), name).argmax(axis=1)]
         results["models"][name] = classification_report(test.label, predicted, labels=LABELS,
                                                        output_dict=True, zero_division=0)

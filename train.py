@@ -41,7 +41,7 @@ def fill_glove(lines, vocab, matrix):
     return matched
 
 
-def fit_lstm(train, validation, epochs):
+def fit_lstm(train, validation, epochs, embeddings=("word2vec", "glove")):
     import tensorflow as tf
     from gensim.models import Word2Vec
 
@@ -55,7 +55,7 @@ def fit_lstm(train, validation, epochs):
     rng = np.random.default_rng(42)
     initial = rng.normal(0, 0.05, (len(vocab) + 2, 50)).astype("float32")
     initial[0] = 0
-    for name in ("word2vec", "glove"):
+    for name in embeddings:
         tf.keras.utils.set_random_seed(42)
         matrix = initial.copy()
         if name == "word2vec":
@@ -136,23 +136,33 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--lstm-epochs", type=int, default=5)
     parser.add_argument("--bert-epochs", type=int, default=3)
+    parser.add_argument("--models", nargs="+", choices=("bow", "tfidf", "word2vec", "glove", "bert"),
+                        default=("bow", "tfidf", "word2vec", "glove", "bert"))
     args = parser.parse_args()
     import nltk
 
-    if not nltk.download("wordnet", quiet=True, raise_on_error=True):
-        raise RuntimeError("WordNet was not installed.")
+    try:
+        nltk.corpus.wordnet.ensure_loaded()
+    except LookupError:
+        if not nltk.download("wordnet", quiet=True, raise_on_error=True):
+            raise RuntimeError("WordNet was not installed.")
     frame = pd.read_csv(DATA / "reviews.csv", keep_default_na=False)
     train, validation = [frame.loc[frame.split == split].copy() for split in ("train", "validation")]
     for part in (train, validation):
         part["tokens"] = part.text.map(features)
     ARTIFACTS.mkdir(exist_ok=True)
     for name, vectorizer in (("bow", CountVectorizer), ("tfidf", TfidfVectorizer)):
+        if name not in args.models:
+            continue
         pipeline = make_pipeline(vectorizer(ngram_range=(1, 2), min_df=2, max_features=60000),
                                  MultinomialNB(alpha=0.5))
         pipeline.fit(train.tokens, train.label)
         joblib.dump(pipeline, ARTIFACTS / f"{name}.joblib")
-    fit_lstm(train, validation, args.lstm_epochs)
-    fit_bert(train, validation, args.bert_epochs)
+    embeddings = [name for name in ("word2vec", "glove") if name in args.models]
+    if embeddings:
+        fit_lstm(train, validation, args.lstm_epochs, embeddings)
+    if "bert" in args.models:
+        fit_bert(train, validation, args.bert_epochs)
 
 
 if __name__ == "__main__":
