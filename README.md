@@ -1,0 +1,30 @@
+# Amazon Product Review Sentiment
+
+An independent implementation of the ByteWings Artificial Intelligence internship assignment specifications.
+
+[Amazon Reviews 2023 All Beauty](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023) has about 701,500 source reviews. Sample up to 6,000 unique eligible reviews per sentiment and fail preparation if the sample has fewer than 10,000 rows. The labels map one or two stars to negative, three to neutral, and four or five to positive.
+
+## Windows quick start
+
+Use 64-bit Python 3.12 and PowerShell from this repository. Pass the exact executable path to `setup.ps1` if Python 3.12 is installed alongside other versions.
+
+```powershell
+.\setup.ps1
+.\run.ps1 pipeline
+.\run.ps1 test
+.\run.ps1 dashboard -Port 8502
+```
+
+Open `http://127.0.0.1:8502`. The pipeline can also be run as separate `prepare`, `train` and `evaluate` steps.
+
+Start the API with `.\run.ps1 api -Port 8000`. Interactive API documentation is available at `http://127.0.0.1:8000/docs`.
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/predict -ContentType 'application/json' -Body (@{text = 'The scent is lovely but the bottle leaked.'} | ConvertTo-Json)
+```
+
+## Artifacts and reports
+
+Datasets and model artifacts are cached locally in `data/` and `artifacts/`. The evaluation scripts write measured results under `reports/`. See [verification status](reports/STATUS.md) for this checkout and [architecture](ARCHITECTURE.md) for experimental design.
+
+The MIT license covers original project code only. Third-party data, pretrained weights and dependencies retain their own terms.

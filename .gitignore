@@ -1,0 +1,9 @@
+/.venv/
+/data/
+/artifacts/
+/.cache/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.env
+*.log
